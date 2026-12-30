@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITYGO — Санкт-Петербург</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:#17221e;font-family:Arial,sans-serif}
+header{background:#102b22;color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
+.logo{font-size:27px;font-weight:800;letter-spacing:1px}
+.logo span{color:#49df9a}
+header p{color:#c5d8ce;margin-bottom:0}
+main{padding:20px;max-width:550px;margin:auto}
+h2{font-size:21px}
+.tabs{display:flex;background:#e4eae6;border-radius:14px;padding:5px;gap:5px}
+.tabs button{flex:1;border:0;padding:14px 5px;border-radius:10px;font-size:15px;background:transparent;color:#43544b}
+.tabs button.active{background:#fff;color:#087849;font-weight:bold;box-shadow:0 2px 8px #0001}
+.card{background:white;border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 4px 18px #0000000a}
+label{display:block;font-size:14px;color:#65736b;margin:17px 0 7px}
+input{width:100%;padding:15px;border:1px solid #dce4df;border-radius:11px;font-size:16px;outline:none}
+input:focus{border-color:#19a66b}
+.primary{width:100%;padding:17px;border:0;border-radius:12px;background:#12a66a;color:white;font-size:17px;font-weight:bold;margin-top:22px}
+.primary:active{transform:scale(.99)}
+.note{font-size:13px;color:#7a8980;line-height:1.5}
+.map{height:150px;border-radius:14px;background:linear-gradient(135deg,#dcebe2,#c7dfd1);display:flex;align-items:center;justify-content:center;color:#47745d;margin-top:18px;text-align:center;padding:15px}
+footer{text-align:center;padding:25px;color:#89958e;font-size:12px}
+#result{display:none;background:#e2f8eb;color:#087849;padding:15px;border-radius:12px;margin-top:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CITY<span>GO</span></div>
+  <p>Такси и доставка по Санкт-Петербургу</p>
+</header>
+
+<main>
+  <h2>Куда отправимся?</h2>
+
+  <div class="tabs">
+    <button id="taxiTab" onclick="setMode('taxi')">🚕 Такси</button>
+    <button id="deliveryTab" class="active" onclick="setMode('delivery')">📦 Доставка</button>
+  </div>
+
+  <section class="card">
+    <h2 id="formTitle">Заказать доставку</h2>
+
+    <label id="fromLabel">Откуда забрать?</label>
+    <input id="from" placeholder="Адрес отправления">
+
+    <label id="toLabel">Куда доставить?</label>
+    <input id="to" placeholder="Адрес получателя">
+
+    <div id="extra">
+      <label>Что нужно доставить?</label>
+      <input id="description" placeholder="Например, документы или посылка">
+    </div>
+
+    <button class="primary" onclick="makeOrder()">Рассчитать заказ</button>
+    <div id="result"></div>
+  </section>
+
+  <div class="map">
+    <div>📍<br><b>Санкт-Петербург</b><br>Карта и отслеживание появятся на следующем этапе</div>
+  </div>
+
+  <p class="note">CITYGO — городской сервис поездок и доставки. Сейчас мы запускаем тестовую версию.</p>
+</main>
+
+<footer>© 2026 CITYGO</footer>
+
+<script>
+let mode = 'delivery';
+
+function setMode(value){
+  mode = value;
+  document.getElementById('taxiTab').classList.toggle('active',value==='taxi');
+  document.getElementById('deliveryTab').classList.toggle('active',value==='delivery');
+  document.getElementById('formTitle').textContent =
+    value==='taxi' ? 'Заказать поездку' : 'Заказать доставку';
+  document.getElementById('fromLabel').textContent =
+    value==='taxi' ? 'Откуда поедем?' : 'Откуда забрать?';
+  document.getElementById('toLabel').textContent =
+    value==='taxi' ? 'Куда едем?' : 'Куда доставить?';
+  document.getElementById('extra').style.display =
+    value==='taxi' ? 'none' : 'block';
+  document.getElementById('result').style.display='none';
+}
+
+function makeOrder(){
+  const from=document.getElementById('from').value.trim();
+  const to=document.getElementById('to').value.trim();
+  if(!from || !to){
+    alert('Брат, заполни оба адреса 🙂');
+    return;
+  }
+  const result=document.getElementById('result');
+  result.style.display='block';
+  result.innerHTML =
+    '<b>Заявка подготовлена!</b><br>'+
+    'Тип: '+(mode==='taxi'?'Такси':'Доставка')+'<br>'+
+    'Откуда: '+escapeText(from)+'<br>'+
+    'Куда: '+escapeText(to)+'<br>'+
+    '<br>Это демонстрация. Реальный заказ пока не отправлен.';
+}
+
+function escapeText(value){
+  return value.replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+</script>
+</body>
+</html>
