@@ -1,115 +1,150 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CITYGO — Санкт-Петербург</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6f5;color:#17221e;font-family:Arial,sans-serif}
-header{background:#102b22;color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
-.logo{font-size:27px;font-weight:800;letter-spacing:1px}
-.logo span{color:#49df9a}
-header p{color:#c5d8ce;margin-bottom:0}
-main{padding:20px;max-width:550px;margin:auto}
-h2{font-size:21px}
-.tabs{display:flex;background:#e4eae6;border-radius:14px;padding:5px;gap:5px}
-.tabs button{flex:1;border:0;padding:14px 5px;border-radius:10px;font-size:15px;background:transparent;color:#43544b}
-.tabs button.active{background:#fff;color:#087849;font-weight:bold;box-shadow:0 2px 8px #0001}
-.card{background:white;border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 4px 18px #0000000a}
-label{display:block;font-size:14px;color:#65736b;margin:17px 0 7px}
-input{width:100%;padding:15px;border:1px solid #dce4df;border-radius:11px;font-size:16px;outline:none}
-input:focus{border-color:#19a66b}
-.primary{width:100%;padding:17px;border:0;border-radius:12px;background:#12a66a;color:white;font-size:17px;font-weight:bold;margin-top:22px}
-.primary:active{transform:scale(.99)}
-.note{font-size:13px;color:#7a8980;line-height:1.5}
-.map{height:150px;border-radius:14px;background:linear-gradient(135deg,#dcebe2,#c7dfd1);display:flex;align-items:center;justify-content:center;color:#47745d;margin-top:18px;text-align:center;padding:15px}
-footer{text-align:center;padding:25px;color:#89958e;font-size:12px}
-#result{display:none;background:#e2f8eb;color:#087849;padding:15px;border-radius:12px;margin-top:15px;line-height:1.5}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d2d">
+  <title>CITYGO — доставка по Санкт-Петербургу</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0d1725;--panel:#17263a;--panel2:#20334b;--text:#f4f7fb;--muted:#a9b8ca;--blue:#2785f5;--line:#2b4059;--green:#32c48d;--red:#ff6b6b}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101d2d 0,#0b1420 100%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{max-width:680px;margin:auto;padding:20px 16px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 24px}
+    .brand{font-size:26px;font-weight:900;letter-spacing:1.5px}.city{font-size:12px;color:#c5d5e7;background:#24374d;padding:8px 11px;border-radius:20px}
+    h1{font-size:27px;line-height:1.15;margin:0 0 8px} .sub{color:var(--muted);margin:0 0 22px;line-height:1.45}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}.tab{flex:1;border:1px solid var(--line);border-radius:13px;padding:12px;background:transparent;color:var(--muted);font-weight:700}.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px;box-shadow:0 12px 28px #0002}
+    .card h2{font-size:18px;margin:0 0 14px}
+    label{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.5px;margin:13px 0 7px}
+    input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#0f1b2b;color:white;padding:14px;font:inherit;outline:none}
+    textarea{min-height:82px;resize:vertical}input:focus,textarea:focus{border-color:var(--blue)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:800;cursor:pointer}
+    .primary{background:var(--blue);color:white;width:100%;margin-top:16px}.secondary{background:var(--panel2);color:white}.small{padding:10px 12px;font-size:13px}
+    .hint,.status{font-size:13px;color:var(--muted);line-height:1.45}.status{margin-top:12px;min-height:18px}
+    .order{border:1px solid var(--line);background:#122033;border-radius:14px;padding:14px;margin-top:11px}
+    .order-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.price{font-size:19px;font-weight:900;white-space:nowrap}
+    .route{font-weight:750;line-height:1.45;margin:10px 0}.meta{font-size:13px;color:var(--muted);line-height:1.5}
+    .pill{display:inline-block;background:#213b58;color:#cfe4ff;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800}
+    .empty{text-align:center;padding:22px 10px;color:var(--muted)}.hidden{display:none!important}
+    footer{text-align:center;color:#71849a;font-size:12px;padding:10px}
+    @media(max-width:420px){.row{grid-template-columns:1fr}h1{font-size:24px}}
+  </style>
 </head>
 <body>
-<header>
-  <div class="logo">CITY<span>GO</span></div>
-  <p>Такси и доставка по Санкт-Петербургу</p>
-</header>
-
-<main>
-  <h2>Куда отправимся?</h2>
-
+<div class="wrap">
+  <header><div class="brand">CITYGO</div><div class="city">САНКТ-ПЕТЕРБУРГ</div></header>
+  <h1>Доставка по городу</h1>
+  <p class="sub">Создай заказ или возьми свободную доставку. Оплата курьеру напрямую.</p>
   <div class="tabs">
-    <button id="taxiTab" onclick="setMode('taxi')">🚕 Такси</button>
-    <button id="deliveryTab" class="active" onclick="setMode('delivery')">📦 Доставка</button>
+    <button class="tab active" id="tab-create" type="button">Создать заказ</button>
+    <button class="tab" id="tab-feed" type="button">Заказы курьерам</button>
+    <button class="tab" id="tab-mine" type="button">Мои заказы</button>
   </div>
 
-  <section class="card">
-    <h2 id="formTitle">Заказать доставку</h2>
-
-    <label id="fromLabel">Откуда забрать?</label>
-    <input id="from" placeholder="Адрес отправления">
-
-    <label id="toLabel">Куда доставить?</label>
-    <input id="to" placeholder="Адрес получателя">
-
-    <div id="extra">
-      <label>Что нужно доставить?</label>
-      <input id="description" placeholder="Например, документы или посылка">
-    </div>
-
-    <button class="primary" onclick="makeOrder()">Рассчитать заказ</button>
-    <div id="result"></div>
+  <section id="create-view" class="card">
+    <h2>Новая доставка</h2>
+    <form id="order-form">
+      <label for="point-a">ОТКУДА ЗАБРАТЬ</label>
+      <input id="point-a" required maxlength="180" placeholder="Например: Невский проспект, 10">
+      <label for="point-b">КУДА ДОСТАВИТЬ</label>
+      <input id="point-b" required maxlength="180" placeholder="Например: Лиговский проспект, 50">
+      <label for="description">ЧТО НУЖНО ДОСТАВИТЬ</label>
+      <textarea id="description" required maxlength="700" placeholder="Опиши посылку и важные детали"></textarea>
+      <div class="row">
+        <div><label for="price">ЦЕНА, ₽</label><input id="price" type="number" min="1" max="100000" step="1" required placeholder="500"></div>
+        <div><label for="contact">КОНТАКТ ДЛЯ СВЯЗИ</label><input id="contact" maxlength="100" placeholder="@username или телефон"></div>
+      </div>
+      <button class="primary" type="submit">Опубликовать заказ</button>
+      <div class="status" id="create-status"></div>
+    </form>
   </section>
 
-  <div class="map">
-    <div>📍<br><b>Санкт-Петербург</b><br>Карта и отслеживание появятся на следующем этапе</div>
-  </div>
+  <section id="feed-view" class="card hidden">
+    <h2>Свободные заказы</h2>
+    <p class="hint">Выбери доставку, которую готов выполнить.</p>
+    <div id="feed-list"><div class="empty">Загрузка заказов…</div></div>
+    <button class="secondary small" id="refresh-feed" type="button">Обновить список</button>
+  </section>
 
-  <p class="note">CITYGO — городской сервис поездок и доставки. Сейчас мы запускаем тестовую версию.</p>
-</main>
-
-<footer>© 2026 CITYGO</footer>
-
+  <section id="mine-view" class="card hidden">
+    <h2>Мои заказы</h2>
+    <div id="mine-list"><div class="empty">Загрузка заказов…</div></div>
+    <button class="secondary small" id="refresh-mine" type="button">Обновить список</button>
+  </section>
+  <footer>CITYGO · Санкт-Петербург</footer>
+</div>
 <script>
-let mode = 'delivery';
-
-function setMode(value){
-  mode = value;
-  document.getElementById('taxiTab').classList.toggle('active',value==='taxi');
-  document.getElementById('deliveryTab').classList.toggle('active',value==='delivery');
-  document.getElementById('formTitle').textContent =
-    value==='taxi' ? 'Заказать поездку' : 'Заказать доставку';
-  document.getElementById('fromLabel').textContent =
-    value==='taxi' ? 'Откуда поедем?' : 'Откуда забрать?';
-  document.getElementById('toLabel').textContent =
-    value==='taxi' ? 'Куда едем?' : 'Куда доставить?';
-  document.getElementById('extra').style.display =
-    value==='taxi' ? 'none' : 'block';
-  document.getElementById('result').style.display='none';
-}
-
-function makeOrder(){
-  const from=document.getElementById('from').value.trim();
-  const to=document.getElementById('to').value.trim();
-  if(!from || !to){
-    alert('Брат, заполни оба адреса 🙂');
-    return;
+(() => {
+  const SUPABASE_URL = "https://syjfectvepmaybazyzwk.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_uB7nDXuJEitNOPLqvgiCZw_vRZFT-fk";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const tgUser = tg?.initDataUnsafe?.user;
+  const userId = tgUser?.id ? String(tgUser.id) : ("web-" + getBrowserId());
+  const userName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Пользователь сайта";
+  function getBrowserId(){
+    let id=sessionStorage.getItem("citygo_demo_id");
+    if(!id){id="guest-"+Math.random().toString(36).slice(2,11);sessionStorage.setItem("citygo_demo_id",id)}
+    return id;
   }
-  const result=document.getElementById('result');
-  result.style.display='block';
-  result.innerHTML =
-    '<b>Заявка подготовлена!</b><br>'+
-    'Тип: '+(mode==='taxi'?'Такси':'Доставка')+'<br>'+
-    'Откуда: '+escapeText(from)+'<br>'+
-    'Куда: '+escapeText(to)+'<br>'+
-    '<br>Это демонстрация. Реальный заказ пока не отправлен.';
-}
-
-function escapeText(value){
-  return value.replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  const $ = id => document.getElementById(id);
+  const tabs = ["create","feed","mine"];
+  function showTab(which){
+    tabs.forEach(t=>{$(t+"-view").classList.toggle("hidden",t!==which);$("tab-"+t).classList.toggle("active",t===which)});
+    if(which==="feed") loadFeed();
+    if(which==="mine") loadMine();
+  }
+  tabs.forEach(t=>$("tab-"+t).addEventListener("click",()=>showTab(t)));
+  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  function statusName(s){return ({open:"Открыт",assigned:"Курьер назначен",picked_up:"Забран",delivered:"Доставлен"})[s]||s}
+  function orderHtml(o, mine=false){
+    const action = mine && o.status==="assigned" ? `<button class="secondary small" data-action="picked_up" data-id="${o.id}">Посылка забрана</button>` :
+      mine && o.status==="picked_up" ? `<button class="secondary small" data-action="delivered" data-id="${o.id}">Доставлено</button>` :
+      !mine && o.status==="open" ? `<button class="primary small" data-action="claim" data-id="${o.id}">Взять заказ</button>` : "";
+    return `<article class="order"><div class="order-top"><span class="pill">${statusName(o.status)}</span><span class="price">${Number(o.price).toLocaleString("ru-RU")} ₽</span></div><div class="route">📍 ${escapeHtml(o.point_a)}<br>→ ${escapeHtml(o.point_b)}</div><div class="meta">${escapeHtml(o.description)}<br>Заказчик: ${escapeHtml(o.customer_name||"Пользователь")}${o.contact?`<br>Контакт: ${escapeHtml(o.contact)}`:""}${o.courier_name?`<br>Курьер: ${escapeHtml(o.courier_name)}`:""}</div>${action}</article>`;
+  }
+  async function loadFeed(){
+    $("feed-list").innerHTML='<div class="empty">Загружаем…</div>';
+    const {data,error}=await db.from("orders").select("*").eq("status","open").order("created_at",{ascending:false});
+    if(error){$("feed-list").innerHTML='<div class="empty">Не удалось загрузить заказы. Проверь подключение базы данных.</div>';return}
+    $("feed-list").innerHTML=data.length?data.map(o=>orderHtml(o)).join(""):'<div class="empty">Пока свободных заказов нет.</div>';
+  }
+  async function loadMine(){
+    $("mine-list").innerHTML='<div class="empty">Загружаем…</div>';
+    const {data,error}=await db.from("orders").select("*").or(`customer_id.eq.${userId},courier_id.eq.${userId}`).order("created_at",{ascending:false});
+    if(error){$("mine-list").innerHTML='<div class="empty">Не удалось загрузить заказы.</div>';return}
+    $("mine-list").innerHTML=data.length?data.map(o=>orderHtml(o,true)).join(""):'<div class="empty">У тебя пока нет заказов.</div>';
+  }
+  $("order-form").addEventListener("submit",async e=>{
+    e.preventDefault(); const status=$("create-status"); status.textContent="Публикуем заказ…";
+    const payload={customer_id:userId,customer_name:userName,point_a:$("point-a").value.trim(),point_b:$("point-b").value.trim(),description:$("description").value.trim(),price:Number($("price").value),contact:$("contact").value.trim()||null,status:"open"};
+    const {error}=await db.from("orders").insert(payload);
+    if(error){status.textContent="Ошибка публикации: "+error.message;return}
+    $("order-form").reset(); status.textContent="Заказ опубликован! Он появился в списке курьеров.";
+    if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
   });
-}
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-action]"); if(!b)return;
+    const id=b.dataset.id, action=b.dataset.action; b.disabled=true;
+    if(action==="claim"){
+      const {data,error}=await db.rpc("claim_order",{order_id:id,who_id:userId,who_name:userName});
+      if(error) alert("Не удалось взять заказ: "+error.message);
+      else if(!data) alert("Заказ уже забрал другой курьер или это твой заказ.");
+      await loadFeed();
+    } else {
+      const {error}=await db.from("orders").update({status:action}).eq("id",id).eq("courier_id",userId);
+      if(error) alert("Не удалось обновить статус: "+error.message);
+      await loadMine();
+    }
+  });
+  $("refresh-feed").addEventListener("click",loadFeed);
+  $("refresh-mine").addEventListener("click",loadMine);
+  showTab("create");
+})();
 </script>
 </body>
 </html>
