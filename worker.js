@@ -96,7 +96,9 @@ export default {
    const authError=message.startsWith("Telegram")||message.startsWith("Invalid Telegram");
    const badRequest=message==="Некорректный JSON";
    const status=authError?401:badRequest?400:500;
-   return json({error:status===500?"Внутренняя ошибка сервера":message},status);
+   const response=json({error:status===500?"Внутренняя ошибка сервера":message},status);
+   const h=new Headers(response.headers); for(const [k,v] of Object.entries(cors)) h.set(k,v);
+   return new Response(response.body,{status:response.status,headers:h});
   }
  }
 };
