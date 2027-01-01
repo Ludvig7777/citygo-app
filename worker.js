@@ -41,8 +41,31 @@ export default {
   const cors = { "access-control-allow-origin": allowed.includes(origin) ? origin : "null", "access-control-allow-headers": "content-type,x-telegram-init-data", "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "Origin" };
   if (request.method === "OPTIONS") return new Response(null,{status:204,headers:cors});
   const run = async () => {
+   const url = new URL(request.url), path = url.pathname;
+   // Public, read-only diagnostic: never returns credentials or Telegram API error details.
+   if (request.method === "GET" && path === "/health") {
+    let telegramApiReachable = false, telegramTokenValid = null, telegramBotMatches = null;
+    if (env.TELEGRAM_BOT_TOKEN) {
+     try {
+      const check = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getMe");
+      telegramApiReachable = true;
+      const result = await check.json();
+      telegramTokenValid = check.ok && result?.ok === true;
+      telegramBotMatches = telegramTokenValid && String(result?.result?.username || "").toLowerCase() === "citygo_spb_bot";
+     } catch (_) {}
+    }
+    return json({
+     service: "CITYGO API",
+     telegram_token_configured: !!env.TELEGRAM_BOT_TOKEN,
+     telegram_api_reachable: telegramApiReachable,
+     telegram_token_valid: telegramTokenValid,
+     telegram_bot_matches: telegramBotMatches,
+     supabase_configured: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+     owner_configured: !!env.OWNER_TELEGRAM_ID
+    });
+   }
    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.TELEGRAM_BOT_TOKEN || !env.OWNER_TELEGRAM_ID) return json({error:"Worker secrets are not configured"},500);
-   const user = await authenticate(request,env), url = new URL(request.url), path = url.pathname;
+   const user = await authenticate(request,env);
    if (request.method === "GET" && path === "/api/me") return json({user,isAdmin:await isAdmin(env,user.id),isCourier:await isCourier(env,user.id)});
    if (request.method === "POST" && path === "/api/orders") {
     const b=await body(request), a=String(b.point_a||"").trim(), z=String(b.point_b||"").trim(), d=String(b.description||"").trim(), price=Number(b.price);
