@@ -18,3 +18,9 @@ drop policy if exists "Allow public update orders" on public.orders;
 -- No anon/authenticated direct access. Server-side Worker uses service_role (bypasses RLS).
 revoke all on table public.orders from anon, authenticated;
 revoke all on table public.courier_allowlist from anon, authenticated;
+
+
+-- The prototype exposed claim_order as an RPC. The new Worker performs
+-- conditional claims itself, so clients must not call the old RPC directly.
+revoke all on function public.claim_order(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.claim_order(uuid, text, text) to service_role;
