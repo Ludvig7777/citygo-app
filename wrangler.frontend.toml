@@ -1,0 +1,7 @@
+name = "frosty-mouse-7d6a"
+account_id = "727f560b5b68a30303d81c2924f29ebe"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+not_found_handling = "single-page-application"
