@@ -18,7 +18,8 @@ async function authenticate(request, env) {
   let mismatch = 0; for (let i=0;i<hash.length;i++) mismatch |= expected.charCodeAt(i) ^ hash.charCodeAt(i);
   if (mismatch) throw new Error("Invalid Telegram signature");
   const authDate = Number(p.get("auth_date"));
-  if (!authDate || Math.abs(Date.now()/1000-authDate) > 86400) throw new Error("Telegram session expired; reopen the app");
+  const now = Date.now()/1000;
+  if (!authDate || authDate > now + 30 || now - authDate > 86400) throw new Error("Telegram session expired; reopen the app");
   let user; try { user = JSON.parse(p.get("user") || "null"); } catch { throw new Error("Invalid Telegram user"); }
   if (!user?.id) throw new Error("Telegram user missing");
   return { id: String(user.id), name: [user.first_name,user.last_name].filter(Boolean).join(" ") || "Пользователь", username: user.username || null };
@@ -36,8 +37,8 @@ async function isAdmin(env, id) { return String(env.OWNER_TELEGRAM_ID || "") ===
 export default {
  async fetch(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = env.ALLOWED_ORIGIN || "";
-  const cors = { "access-control-allow-origin": allowed && origin === allowed ? origin : "null", "access-control-allow-headers": "content-type,x-telegram-init-data", "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "Origin" };
+  const allowed = (env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
+  const cors = { "access-control-allow-origin": allowed.includes(origin) ? origin : "null", "access-control-allow-headers": "content-type,x-telegram-init-data", "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "Origin" };
   if (request.method === "OPTIONS") return new Response(null,{status:204,headers:cors});
   const run = async () => {
    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.TELEGRAM_BOT_TOKEN || !env.OWNER_TELEGRAM_ID) return json({error:"Worker secrets are not configured"},500);
