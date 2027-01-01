@@ -91,6 +91,12 @@ export default {
    return json({error:"Not found"},404);
   };
   try { const response=await run(); const h=new Headers(response.headers); for(const [k,v] of Object.entries(cors)) h.set(k,v); return new Response(response.body,{status:response.status,headers:h}); }
-  catch(e){ return json({error:e.message||"Internal error"},400); }
+  catch(e){
+   const message=e?.message||"Internal error";
+   const authError=message.startsWith("Telegram")||message.startsWith("Invalid Telegram");
+   const badRequest=message==="Некорректный JSON";
+   const status=authError?401:badRequest?400:500;
+   return json({error:status===500?"Внутренняя ошибка сервера":message},status);
+  }
  }
 };
